@@ -22,9 +22,16 @@ gauth fix
 
 ## 요구 사항
 
-- WSL2와 WSLg. WSLg가 `DISPLAY` 환경 변수를 설정해야 브라우저가 자동으로 열립니다. WSL이 아닌 Linux에서도 동작하지만, 그때 브라우저를 여는 방식은 gcloud 기본 동작을 따릅니다.
-- [Google Cloud CLI](https://cloud.google.com/sdk/docs/install)
+- Linux와 [Google Cloud CLI](https://cloud.google.com/sdk/docs/install)
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
+
+환경에 따라 로그인 방식이 다릅니다.
+
+| 환경 | 로그인 방식 |
+|---|---|
+| WSL2와 WSLg | `gauth`가 Windows 브라우저를 엽니다. |
+| 데스크톱 Linux (gLinux 포함) | gcloud가 로컬 브라우저를 엽니다. |
+| SSH 접속, `DISPLAY` 없음 | gcloud가 URL을 출력합니다. 브라우저에서 URL을 열고, 받은 코드를 터미널에 붙여 넣습니다. |
 
 ## 설치
 
