@@ -1,6 +1,6 @@
 # chris-gauth-tui
 
-WSL에서 gcloud 인증이 풀렸을 때 `gauth fix` 한 번으로 사용자 인증과 ADC(Application Default Credentials)를 함께 복구합니다. `gauth`를 인자 없이 실행하면 TUI가 열리고, 계정과 프로젝트, quota project, gcloud configuration을 한 화면에서 바꿀 수 있습니다.
+Linux에서 gcloud 인증이 풀렸을 때 `gauth fix` 한 번으로 사용자 인증과 ADC(Application Default Credentials)를 함께 복구합니다. `gauth`를 인자 없이 실행하면 TUI가 열리고, 계정과 프로젝트, quota project, gcloud configuration을 한 화면에서 바꿀 수 있습니다.
 
 ![gauth 동작 개요. gauth fix가 상태 읽기, 계획 세우기, 로그인과 quota 설정을 정상이 될 때까지 반복합니다.](docs/images/gauth-overview.jpg)
 
@@ -14,7 +14,7 @@ gcloud auth application-default login --no-launch-browser
 gcloud auth application-default set-quota-project <PROJECT_ID>
 ```
 
-`gauth`를 쓰면 명령 하나로 끝납니다. Windows 브라우저가 자동으로 열리고, 계정을 한 번 고르면 나머지는 `gauth`가 처리합니다.
+`gauth`를 쓰면 명령 하나로 끝납니다. 로그인은 브라우저에서 한 번만 하면 되고, 나머지는 `gauth`가 처리합니다. WSL과 데스크톱 Linux에서는 브라우저가 자동으로 열립니다.
 
 ```sh
 gauth fix
@@ -25,12 +25,12 @@ gauth fix
 - Linux와 [Google Cloud CLI](https://cloud.google.com/sdk/docs/install)
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
 
-환경에 따라 로그인 방식이 다릅니다.
+gLinux를 포함한 일반 Linux와 WSL에서 동작합니다. 환경에 따라 로그인 방식만 다릅니다.
 
 | 환경 | 로그인 방식 |
 |---|---|
-| WSL2와 WSLg | `gauth`가 Windows 브라우저를 엽니다. |
 | 데스크톱 Linux (gLinux 포함) | gcloud가 로컬 브라우저를 엽니다. |
+| WSL2와 WSLg | `gauth`가 Windows 브라우저를 엽니다. |
 | SSH 접속, `DISPLAY` 없음 | gcloud가 URL을 출력합니다. 브라우저에서 URL을 열고, 받은 코드를 터미널에 붙여 넣습니다. |
 
 ## 설치
@@ -55,7 +55,7 @@ gauth fix
 
 `gauth fix`는 현재 상태를 읽고 필요한 단계만 실행합니다.
 
-1. 사용자 인증이나 ADC가 만료됐으면 `gcloud auth login --update-adc <현재 계정>`을 실행합니다. Windows 브라우저가 열리면 계정을 고릅니다.
+1. 사용자 인증이나 ADC가 만료됐으면 `gcloud auth login --update-adc <현재 계정>`을 실행합니다. 브라우저에서 계정을 고릅니다. SSH 접속이면 출력된 URL을 브라우저에서 열고 받은 코드를 붙여 넣습니다.
 2. ADC quota project가 활성 프로젝트와 다르면 `gcloud auth application-default set-quota-project <프로젝트>`를 실행합니다.
 3. 상태를 다시 읽습니다. 남은 문제가 없으면 `정상`을 출력하고 끝납니다.
 

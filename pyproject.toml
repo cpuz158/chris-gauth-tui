@@ -1,7 +1,7 @@
 [project]
 name = "chris-gauth-tui"
 version = "0.1.0"
-description = "WSL에서 gcloud 사용자 인증과 ADC를 한 번에 복구하고 프로젝트와 quota project를 바꾸는 TUI"
+description = "Linux와 WSL에서 gcloud 사용자 인증과 ADC를 한 번에 복구하고 프로젝트와 quota project를 바꾸는 TUI"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["textual>=0.80"]

@@ -10,16 +10,26 @@ Google Workspace나 Cloud Identity 조직은 "Google Cloud 세션 제어"로 재
 
 `gcloud auth login --update-adc`는 사용자 인증을 받으면서 같은 자격 증명을 ADC 파일에도 씁니다. 그래서 `gcloud auth application-default login`을 따로 실행할 필요가 없습니다.
 
-## WSL에서 Windows 브라우저를 여는 방법
+## 환경별 브라우저 로그인
 
 gcloud는 두 조건이 맞으면 브라우저를 직접 엽니다.
 
-- `DISPLAY`, `WAYLAND_DISPLAY`, `MIR_SOCKET` 중 하나가 설정되어 있습니다. WSLg가 `DISPLAY`를 설정합니다.
+- `DISPLAY`, `WAYLAND_DISPLAY`, `MIR_SOCKET` 중 하나가 설정되어 있습니다.
 - Python의 `webbrowser.get()`이 브라우저를 찾습니다. `webbrowser`는 `BROWSER` 환경 변수를 읽습니다.
 
-`gauth`는 로그인 단계에서만 `BROWSER`를 `~/.local/share/gauth/win-browser`로 설정합니다. 이 스크립트는 `powershell.exe Start-Process`로 URL을 Windows 기본 브라우저에 넘깁니다.
+로그인을 마치면 브라우저가 `http://localhost:8085/`로 돌아오고, 같은 머신에서 기다리는 gcloud가 인증 코드를 받습니다.
 
-로그인을 마치면 브라우저가 `http://localhost:8085/`로 돌아옵니다. WSL2의 localhost 포워딩이 이 요청을 WSL 안에서 기다리는 gcloud에 전달합니다.
+### 데스크톱 Linux
+
+gLinux 데스크톱이나 CRD로 접속한 Cloudtop에는 `DISPLAY`가 있습니다. gcloud가 `xdg-open`으로 로컬 브라우저를 엽니다. `gauth`는 아무것도 바꾸지 않습니다.
+
+### WSL
+
+WSLg가 `DISPLAY`를 설정하지만, WSL 안에는 브라우저가 없습니다. `gauth`는 `/proc/sys/fs/binfmt_misc/WSLInterop` 파일로 WSL을 알아내고, 로그인 단계에서만 `BROWSER`를 `~/.local/share/gauth/win-browser`로 설정합니다. 이 스크립트는 `powershell.exe Start-Process`로 URL을 Windows 기본 브라우저에 넘깁니다. 브라우저가 `localhost:8085`로 돌아오면 WSL2의 localhost 포워딩이 요청을 WSL 안의 gcloud에 전달합니다.
+
+### SSH 접속
+
+`DISPLAY`가 없으면 gcloud는 브라우저를 열지 않고 URL을 출력합니다. 아무 브라우저에서 URL을 열고 로그인한 뒤, 받은 코드를 터미널에 붙여 넣습니다. `--no-launch-browser`를 붙였을 때와 같은 흐름이며, gcloud가 이 전환을 스스로 합니다 (`googlecloudsdk/api_lib/auth/util.py`).
 
 ## 상태 모델
 

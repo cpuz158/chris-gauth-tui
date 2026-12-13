@@ -1,4 +1,4 @@
-"""gauth: repair gcloud user + ADC auth on WSL and switch project / quota project.
+"""gauth: repair gcloud user + ADC auth on Linux and WSL, and switch project / quota project.
 
   gauth          TUI
   gauth status   print state and problems
