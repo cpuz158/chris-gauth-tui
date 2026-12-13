@@ -2,6 +2,8 @@
 
 WSL에서 gcloud 인증이 풀렸을 때 `gauth fix` 한 번으로 사용자 인증과 ADC(Application Default Credentials)를 함께 복구합니다. `gauth`를 인자 없이 실행하면 TUI가 열리고, 계정과 프로젝트, quota project, gcloud configuration을 한 화면에서 바꿀 수 있습니다.
 
+![gauth 동작 개요. gauth fix가 상태 읽기, 계획 세우기, 로그인과 quota 설정을 정상이 될 때까지 반복합니다.](docs/images/gauth-overview.jpg)
+
 ## 무엇이 달라지나
 
 지금까지는 인증이 풀릴 때마다 명령 세 개를 차례로 실행했습니다. 로그인 명령은 실행할 때마다 URL을 복사하고 코드를 붙여 넣어야 합니다.
