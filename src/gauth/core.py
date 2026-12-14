@@ -70,12 +70,16 @@ def diagnose(s: AuthState) -> list[str]:
     return problems
 
 
+def login_step(account: str | None) -> Step:
+    # Without --force, gcloud reuses the stored refresh token when it has a cached
+    # access token, and copies that same reauth-blocked token into ADC.
+    argv = ("gcloud", "auth", "login", "--update-adc", "--force")
+    return Step("사용자 + ADC 로그인", argv + ((account,) if account else ()), interactive=True)
+
+
 def plan_fix(s: AuthState) -> list[Step]:
     if s.user_health != "ok" or s.adc.health != "ok" or adc_account_drift(s):
-        argv = ("gcloud", "auth", "login", "--update-adc")
-        if s.account:
-            argv += (s.account,)
-        return [Step("사용자 + ADC 로그인", argv, interactive=True)]
+        return [login_step(s.account)]
     if s.project and s.adc.quota_project != s.project:
         return [set_adc_quota(s.project)]
     return []

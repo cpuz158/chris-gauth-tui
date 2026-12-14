@@ -10,6 +10,8 @@ Google Workspace나 Cloud Identity 조직은 "Google Cloud 세션 제어"로 재
 
 `gcloud auth login --update-adc`는 사용자 인증을 받으면서 같은 자격 증명을 ADC 파일에도 씁니다. 그래서 `gcloud auth application-default login`을 따로 실행할 필요가 없습니다.
 
+`gauth`는 이 명령에 `--force`를 붙입니다. 계정을 지정한 `gcloud auth login`은 그 계정의 자격 증명이 유효해 보이면 브라우저를 열지 않고 저장된 자격 증명을 다시 씁니다. 캐시된 access token이 남아 있으면 refresh token이 재인증을 기다리는 상태여도 유효해 보입니다. 그러면 gcloud는 재인증이 필요한 그 refresh token을 ADC 파일에 그대로 복사하고, ADC는 계속 실패합니다. `--force`를 붙이면 gcloud가 항상 브라우저 로그인을 다시 진행합니다.
+
 ## 환경별 브라우저 로그인
 
 gcloud는 두 조건이 맞으면 브라우저를 직접 엽니다.

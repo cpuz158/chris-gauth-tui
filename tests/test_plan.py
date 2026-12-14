@@ -25,13 +25,13 @@ def test_healthy_state_needs_nothing():
 
 def test_expired_user_logs_in_once_with_adc():
     steps = plan_fix(replace(OK, user_health="reauth"))
-    assert argv_of(steps) == [("gcloud", "auth", "login", "--update-adc", "a@x.com")]
+    assert argv_of(steps) == [("gcloud", "auth", "login", "--update-adc", "--force", "a@x.com")]
     assert steps[0].interactive
 
 
 def test_expired_adc_only_still_single_login():
     steps = plan_fix(replace(OK, adc=Adc("reauth", None, "p1")))
-    assert argv_of(steps) == [("gcloud", "auth", "login", "--update-adc", "a@x.com")]
+    assert argv_of(steps) == [("gcloud", "auth", "login", "--update-adc", "--force", "a@x.com")]
 
 
 def test_login_wiped_quota_then_fix_restores_it():
@@ -47,7 +47,7 @@ def test_adc_on_other_account_triggers_login():
 
 def test_no_account_logs_in_without_account_arg():
     steps = plan_fix(replace(OK, account=None, user_health="missing"))
-    assert argv_of(steps) == [("gcloud", "auth", "login", "--update-adc")]
+    assert argv_of(steps) == [("gcloud", "auth", "login", "--update-adc", "--force")]
 
 
 def test_switch_project_moves_adc_quota_too():

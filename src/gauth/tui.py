@@ -185,7 +185,7 @@ class GauthApp(App):
         items.append(("(새 계정 로그인)", "브라우저 로그인"))
         account = await self.push_screen_wait(Picker("계정", items))
         if account == "(새 계정 로그인)":
-            step = g.Step("새 계정 로그인", ("gcloud", "auth", "login", "--update-adc"), interactive=True)
+            step = g.login_step(None)
             if await self.push_screen_wait(Confirm([step])):
                 with self.suspend():
                     g.run_tty(step)

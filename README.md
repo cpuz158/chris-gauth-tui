@@ -55,7 +55,7 @@ gauth fix
 
 `gauth fix`는 현재 상태를 읽고 필요한 단계만 실행합니다.
 
-1. 사용자 인증이나 ADC가 만료됐으면 `gcloud auth login --update-adc <현재 계정>`을 실행합니다. 브라우저에서 계정을 고릅니다. SSH 접속이면 출력된 URL을 브라우저에서 열고 받은 코드를 붙여 넣습니다.
+1. 사용자 인증이나 ADC가 만료됐으면 `gcloud auth login --update-adc --force <현재 계정>`을 실행합니다. 브라우저에서 계정을 고릅니다. SSH 접속이면 출력된 URL을 브라우저에서 열고 받은 코드를 붙여 넣습니다.
 2. ADC quota project가 활성 프로젝트와 다르면 `gcloud auth application-default set-quota-project <프로젝트>`를 실행합니다.
 3. 상태를 다시 읽습니다. 남은 문제가 없으면 `정상`을 출력하고 끝납니다.
 
