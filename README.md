@@ -100,7 +100,7 @@ gauth
 ### 테마
 
 1. TUI에서 `Ctrl+P`를 눌러 명령 팔레트를 엽니다.
-2. `theme`을 입력하고 **Change theme**을 고릅니다.
+2. `theme`을 입력하고 **Theme** 항목을 고릅니다.
 3. 목록에서 테마를 고릅니다.
 
 고른 테마는 `~/.config/gauth/config.json`에 저장되고, 다음 실행부터 그 테마로 열립니다. `XDG_CONFIG_HOME`이 설정되어 있으면 `$XDG_CONFIG_HOME/gauth/config.json`을 씁니다. 파일을 지우면 기본 테마로 돌아갑니다.
