@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import os
+from pathlib import Path
 
 from rich.markup import escape
 from textual import on, work
@@ -12,6 +15,23 @@ from textual.widgets import Footer, Header, Input, OptionList, RichLog, Static
 from textual.widgets.option_list import Option
 
 from gauth import core as g
+
+
+CONFIG_FILE = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "gauth" / "config.json"
+
+
+def load_config() -> dict:
+    try:
+        return json.loads(CONFIG_FILE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def save_config(config: dict) -> None:
+    CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CONFIG_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(config, indent=2) + "\n")
+    tmp.replace(CONFIG_FILE)
 
 
 class Picker(ModalScreen[str | None]):
@@ -103,6 +123,10 @@ class GauthApp(App):
         yield Footer()
 
     def on_mount(self) -> None:
+        theme = load_config().get("theme")
+        if theme in self.available_themes:
+            self.theme = theme
+        self.theme_changed_signal.subscribe(self, lambda t: save_config({**load_config(), "theme": t.name}))
         self.action_refresh()
 
     def log_line(self, text: str) -> None:
