@@ -31,7 +31,7 @@ gLinux를 포함한 일반 Linux와 WSL에서 동작합니다. 환경에 따라 
 |---|---|
 | 데스크톱 Linux (gLinux 포함) | gcloud가 로컬 브라우저를 엽니다. |
 | WSL2와 WSLg | `gauth`가 Windows 브라우저를 엽니다. |
-| SSH 접속, `DISPLAY` 없음 | gcloud가 URL을 출력합니다. 브라우저에서 URL을 열고, 받은 코드를 터미널에 붙여 넣습니다. |
+| SSH 접속 (원격 터미널) | `gauth`가 코드 붙여넣기 방식으로 로그인합니다. 자세한 방법은 [원격 터미널에서 로그인](#원격-터미널에서-로그인)에 있습니다. |
 
 ## 설치
 
@@ -55,11 +55,33 @@ gauth fix
 
 `gauth fix`는 현재 상태를 읽고 필요한 단계만 실행합니다.
 
-1. 사용자 인증이나 ADC가 만료됐으면 `gcloud auth login --update-adc --force <현재 계정>`을 실행합니다. 브라우저에서 계정을 고릅니다. SSH 접속이면 출력된 URL을 브라우저에서 열고 받은 코드를 붙여 넣습니다.
+1. 사용자 인증이나 ADC가 만료됐으면 `gcloud auth login --update-adc --force <현재 계정>`을 실행합니다. 브라우저에서 계정을 고릅니다. 코드 붙여넣기 방식이면 명령 끝에 `--no-launch-browser`가 붙습니다.
 2. ADC quota project가 활성 프로젝트와 다르면 `gcloud auth application-default set-quota-project <프로젝트>`를 실행합니다.
 3. 상태를 다시 읽습니다. 남은 문제가 없으면 `정상`을 출력하고 끝납니다.
 
 인증에 문제가 없을 때 실행하면 아무것도 바꾸지 않고 `정상`만 출력합니다.
+
+### 원격 터미널에서 로그인
+
+SSH로 접속한 터미널에서는 원격 머신에 브라우저를 띄워도 볼 수 없습니다. 이때는 URL을 열고 코드를 붙여 넣는 방식으로 로그인합니다.
+
+`gauth`는 `SSH_CONNECTION`이나 `SSH_TTY` 환경 변수가 있으면 이 방식을 자동으로 고릅니다. X11 포워딩으로 `DISPLAY`가 설정되어 있어도 마찬가지입니다.
+
+1. `gauth fix`를 실행합니다.
+2. 터미널에 출력된 `https://accounts.google.com/...` URL을 로컬 브라우저에서 엽니다.
+3. 계정을 고르고 로그인을 마칩니다.
+4. 브라우저에 표시된 인증 코드를 복사합니다.
+5. 터미널의 `Once finished, enter the verification code provided in your browser:` 뒤에 코드를 붙여 넣고 Enter를 누릅니다.
+
+자동 선택과 다른 방식을 쓰려면 옵션을 붙입니다.
+
+```sh
+gauth fix --no-launch-browser   # 코드 붙여넣기 방식
+gauth fix --launch-browser      # 브라우저 방식
+gauth --no-launch-browser       # TUI도 같은 옵션을 받습니다
+```
+
+TUI에서는 `l`을 눌러 방식을 바꿉니다. 현재 방식은 상태 창의 `login` 줄에 표시됩니다.
 
 ### 상태 확인
 
@@ -90,6 +112,7 @@ gauth
 | `b` | quota project 바꾸기. ADC, gcloud CLI(`billing/quota_project`), 또는 둘 다 고릅니다. |
 | `a` | 계정 바꾸기, 또는 새 계정으로 로그인하기 |
 | `c` | gcloud configuration 바꾸기 |
+| `l` | 로그인 방식 바꾸기. 브라우저와 코드 붙여넣기를 오갑니다. |
 | `r` | 상태 새로고침 |
 | `q` | 종료 |
 

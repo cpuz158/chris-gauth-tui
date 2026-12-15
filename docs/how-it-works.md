@@ -31,7 +31,13 @@ WSLg가 `DISPLAY`를 설정하지만, WSL 안에는 브라우저가 없습니다
 
 ### SSH 접속
 
-`DISPLAY`가 없으면 gcloud는 브라우저를 열지 않고 URL을 출력합니다. 아무 브라우저에서 URL을 열고 로그인한 뒤, 받은 코드를 터미널에 붙여 넣습니다. `--no-launch-browser`를 붙였을 때와 같은 흐름이며, gcloud가 이 전환을 스스로 합니다 (`googlecloudsdk/api_lib/auth/util.py`).
+SSH 세션에서는 브라우저를 원격 머신에 띄워도 사용자가 볼 수 없습니다. gcloud는 `DISPLAY`가 없으면 스스로 URL과 코드 방식으로 바꾸지만 (`googlecloudsdk/api_lib/auth/util.py`), X11 포워딩이나 원격 데스크톱 때문에 `DISPLAY`가 남아 있으면 원격 머신에서 브라우저를 열려고 합니다.
+
+그래서 `gauth`는 `DISPLAY` 대신 `SSH_CONNECTION`과 `SSH_TTY`로 원격 세션을 판단합니다. 둘 중 하나가 있으면 로그인 명령에 `--no-launch-browser`를 붙입니다. 이 옵션이 있으면 gcloud는 `DISPLAY`와 상관없이 URL을 출력하고 코드를 기다립니다. 이 모드에서는 WSL용 `BROWSER` 설정도 하지 않습니다.
+
+gcloud의 `--no-browser`는 이름이 비슷하지만 다른 흐름입니다. 브라우저가 있는 다른 머신에도 gcloud가 설치되어 있어야 합니다. `gauth`는 이 옵션을 쓰지 않습니다.
+
+SSH로 접속했다가 분리한 tmux 세션처럼 환경 변수가 맞지 않는 경우에는 `--no-launch-browser`나 `--launch-browser` 옵션, 또는 TUI의 `l` 키로 방식을 직접 고릅니다.
 
 ## 상태 모델
 

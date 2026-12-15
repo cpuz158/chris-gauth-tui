@@ -104,6 +104,7 @@ class GauthApp(App):
         Binding("b", "quota", "quota"),
         Binding("a", "account", "계정"),
         Binding("c", "config", "config"),
+        Binding("l", "toggle_login", "로그인 방식"),
         Binding("r", "refresh", "새로고침"),
         Binding("q", "quit", "종료"),
     ]
@@ -114,6 +115,11 @@ class GauthApp(App):
     """
 
     state: g.AuthState | None = None
+    LOGIN_LABEL = {"browser": "브라우저", "code": "코드 붙여넣기"}
+
+    def __init__(self, login_mode: g.LoginMode) -> None:
+        super().__init__()
+        self.login_mode = login_mode
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -136,9 +142,19 @@ class GauthApp(App):
     async def action_refresh(self) -> None:
         self.query_one("#state", Static).update("상태 확인 중…")
         self.state = await asyncio.to_thread(g.read_state)
-        self.query_one("#state", Static).update(escape(g.format_state(self.state)))
+        self._render_state()
         problems = g.diagnose(self.state)
         self.query_one("#problems", Static).update("\n".join(escape(f"! {p}") for p in problems) or "[green]정상[/]")
+
+    def _render_state(self) -> None:
+        if self.state is not None:
+            login = f"login     {self.LOGIN_LABEL[self.login_mode]}  (l로 전환)"
+            self.query_one("#state", Static).update(escape(g.format_state(self.state) + "\n" + login))
+
+    def action_toggle_login(self) -> None:
+        self.login_mode = "code" if self.login_mode == "browser" else "browser"
+        self._render_state()
+        self.log_line(f"로그인 방식: {self.LOGIN_LABEL[self.login_mode]}")
 
     async def _run(self, steps: list[g.Step]) -> None:
         if not steps:
@@ -158,14 +174,14 @@ class GauthApp(App):
     async def action_fix(self) -> None:
         if self.state is None:
             return
-        steps = g.plan_fix(self.state)
+        steps = g.plan_fix(self.state, self.login_mode)
         if not steps:
             self.log_line("[green]이미 정상[/]")
             return
         if not await self.push_screen_wait(Confirm(steps)):
             return
         with self.suspend():
-            rc = g.cli_fix()
+            rc = g.cli_fix(self.login_mode)
             input("\nEnter로 돌아가기 ")
         self.log_line("복구 완료" if rc == 0 else "[red]복구 실패[/]")
         self.action_refresh()
@@ -206,10 +222,10 @@ class GauthApp(App):
         if self.state is None:
             return
         items = [(a, "활성" if a == self.state.account else "") for a in self.state.accounts]
-        items.append(("(새 계정 로그인)", "브라우저 로그인"))
+        items.append(("(새 계정 로그인)", self.LOGIN_LABEL[self.login_mode]))
         account = await self.push_screen_wait(Picker("계정", items))
         if account == "(새 계정 로그인)":
-            step = g.login_step(None)
+            step = g.login_step(None, self.login_mode)
             if await self.push_screen_wait(Confirm([step])):
                 with self.suspend():
                     g.run_tty(step)

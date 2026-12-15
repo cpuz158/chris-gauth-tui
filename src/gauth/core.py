@@ -3,6 +3,9 @@
   gauth          TUI
   gauth status   print state and problems
   gauth fix      converge auth to a working state
+
+  --no-launch-browser   log in by pasting a code (default inside SSH sessions)
+  --launch-browser      log in through a browser even inside SSH sessions
 """
 
 from __future__ import annotations
@@ -21,6 +24,7 @@ from typing import Literal
 # ---------------------------------------------------------------- model
 
 Health = Literal["ok", "reauth", "missing"]
+LoginMode = Literal["browser", "code"]
 
 
 @dataclass(frozen=True)
@@ -70,16 +74,18 @@ def diagnose(s: AuthState) -> list[str]:
     return problems
 
 
-def login_step(account: str | None) -> Step:
+def login_step(account: str | None, mode: LoginMode) -> Step:
     # Without --force, gcloud reuses the stored refresh token when it has a cached
     # access token, and copies that same reauth-blocked token into ADC.
     argv = ("gcloud", "auth", "login", "--update-adc", "--force")
+    if mode == "code":
+        argv += ("--no-launch-browser",)
     return Step("사용자 + ADC 로그인", argv + ((account,) if account else ()), interactive=True)
 
 
-def plan_fix(s: AuthState) -> list[Step]:
+def plan_fix(s: AuthState, mode: LoginMode) -> list[Step]:
     if s.user_health != "ok" or s.adc.health != "ok" or adc_account_drift(s):
-        return [login_step(s.account)]
+        return [login_step(s.account, mode)]
     if s.project and s.adc.quota_project != s.project:
         return [set_adc_quota(s.project)]
     return []
@@ -200,9 +206,13 @@ def _ensure_launcher() -> Path:
     return LAUNCHER
 
 
+def default_login_mode() -> LoginMode:
+    return "code" if os.environ.get("SSH_CONNECTION") or os.environ.get("SSH_TTY") else "browser"
+
+
 def step_env(step: Step) -> dict[str, str]:
     env = dict(os.environ)
-    if step.interactive and is_wsl() and env.get("DISPLAY"):
+    if step.interactive and "--no-launch-browser" not in step.argv and is_wsl() and env.get("DISPLAY"):
         env["BROWSER"] = str(_ensure_launcher())
     return env
 
@@ -240,14 +250,14 @@ def cli_status() -> int:
     print(format_state(s))
     for p in diagnose(s):
         print(f"! {p}")
-    return 1 if plan_fix(s) else 0
+    return 1 if plan_fix(s, default_login_mode()) else 0
 
 
-def cli_fix() -> int:
+def cli_fix(mode: LoginMode) -> int:
     seen: set[Step] = set()
     for _ in range(MAX_ROUNDS):
         s = read_state()
-        steps = plan_fix(s)
+        steps = plan_fix(s, mode)
         if not steps:
             print(format_state(s))
             print("정상")
@@ -263,16 +273,22 @@ def cli_fix() -> int:
     return 1
 
 
+MODE_FLAGS: dict[str, LoginMode] = {"--no-launch-browser": "code", "--launch-browser": "browser"}
+
+
 def main() -> int:
-    cmd = sys.argv[1] if len(sys.argv) > 1 else "tui"
+    args = sys.argv[1:]
+    mode = next((MODE_FLAGS[a] for a in args if a in MODE_FLAGS), default_login_mode())
+    rest = [a for a in args if a not in MODE_FLAGS]
+    cmd = rest[0] if rest else "tui"
     if cmd == "status":
         return cli_status()
     if cmd == "fix":
-        return cli_fix()
+        return cli_fix(mode)
     if cmd == "tui":
         from gauth.tui import GauthApp
 
-        GauthApp().run()
+        GauthApp(mode).run()
         return 0
     print(__doc__)
     return 2
